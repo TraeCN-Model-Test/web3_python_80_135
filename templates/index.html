@@ -246,6 +246,33 @@
                         <i class="fas fa-clock mr-1"></i>响应时间: <span id="gas-response-time">-</span>
                     </div>
                 </div>
+
+                <!-- ERC-20代币余额端点 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 endpoint-card get card-hover">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="method-badge method-get">GET</span>
+                        <button onclick="testTokenBalance()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-medium transition-colors flex items-center">
+                            <i class="fas fa-play mr-2"></i>测试
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 flex items-center">
+                        <i class="fas fa-coins text-green-500 mr-3"></i>
+                        ERC-20代币余额
+                    </h3>
+                    <p class="text-gray-600 mb-4">查询指定以太坊地址的ERC-20代币余额</p>
+                    <div class="mb-4 space-y-3">
+                        <input type="text" id="token-address-input" placeholder="输入以太坊地址 (例如: 0x742d35Cc6634C0532925a3b844Bc9e7595f525Eb)" 
+                               class="w-full text-sm border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <input type="text" id="token-contract-input" placeholder="输入代币合约地址 (例如: 0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984)" 
+                               class="w-full text-sm border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3 mb-4">
+                        <code class="text-sm text-gray-700">GET /api/v1/token-balance/{address}?contract=0x...</code>
+                    </div>
+                    <div class="text-xs text-gray-500">
+                        <i class="fas fa-clock mr-1"></i>响应时间: <span id="token-response-time">-</span>
+                    </div>
+                </div>
             </div>
         </div>
 
