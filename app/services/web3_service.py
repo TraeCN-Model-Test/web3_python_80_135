@@ -41,6 +41,10 @@ class Web3Service:
             {
                 "name": "Cloudflare",
                 "url": "https://cloudflare-eth.com"
+            },
+            {
+                "name": "Sepolia PublicNode",
+                "url": "https://ethereum-sepolia-rpc.publicnode.com"
             }
         ]
         
@@ -151,6 +155,86 @@ class Web3Service:
             }
         except (TimeExhausted, ConnectionError, requests.exceptions.RequestException) as e:
             return {"error": f"网络请求失败: {str(e)}"}
+        except Web3Exception as e:
+            return {"error": f"Web3操作失败: {str(e)}"}
+    
+    def get_erc20_balance(self, address: str, contract_address: str) -> Dict[str, Any]:
+        """获取指定地址的ERC-20代币余额"""
+        if not self.is_connected or not self.w3:
+            return {"error": "未连接到以太坊网络"}
+        
+        try:
+            # 验证地址格式
+            if not self.w3.is_address(address):
+                return {"error": "无效的以太坊地址"}
+            
+            if not self.w3.is_address(contract_address):
+                return {"error": "无效的代币合约地址"}
+            
+            # 转换地址为EIP-55校验和格式
+            address = self.w3.to_checksum_address(address)
+            contract_address = self.w3.to_checksum_address(contract_address)
+            
+            # ERC-20代币的balanceOf函数ABI
+            erc20_abi = [
+                {
+                    "constant": True,
+                    "inputs": [{"name": "_owner", "type": "address"}],
+                    "name": "balanceOf",
+                    "outputs": [{"name": "", "type": "uint256"}],
+                    "payable": False,
+                    "stateMutability": "view",
+                    "type": "function"
+                },
+                {
+                    "constant": True,
+                    "inputs": [],
+                    "name": "decimals",
+                    "outputs": [{"name": "", "type": "uint8"}],
+                    "payable": False,
+                    "stateMutability": "view",
+                    "type": "function"
+                },
+                {
+                    "constant": True,
+                    "inputs": [],
+                    "name": "symbol",
+                    "outputs": [{"name": "", "type": "string"}],
+                    "payable": False,
+                    "stateMutability": "view",
+                    "type": "function"
+                }
+            ]
+            
+            # 创建合约实例
+            contract = self.w3.eth.contract(address=contract_address, abi=erc20_abi)
+            
+            # 获取余额（单位是Wei）
+            balance_wei = contract.functions.balanceOf(address).call()
+            
+            # 获取代币小数位数
+            decimals = contract.functions.decimals().call()
+            
+            # 获取代币符号
+            symbol = contract.functions.symbol().call()
+            
+            # 转换为代币单位
+            balance_token = balance_wei / (10 ** decimals)
+            
+            return {
+                "success": True,
+                "address": address,
+                "contract_address": contract_address,
+                "balance_wei": str(balance_wei),
+                "balance_token": str(balance_token),
+                "symbol": symbol,
+                "decimals": decimals,
+                "message": f"地址 {address} 在合约 {contract_address} 的 {symbol} 余额为 {balance_token}"
+            }
+        except (TimeExhausted, ConnectionError, requests.exceptions.RequestException) as e:
+            return {"error": f"网络请求失败: {str(e)}"}
+        except Web3ValidationError as e:
+            return {"error": f"地址验证失败: {str(e)}"}
         except Web3Exception as e:
             return {"error": f"Web3操作失败: {str(e)}"}
 
