@@ -85,3 +85,23 @@ async def get_gas_price() -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail=result["error"])
     
     return result
+
+
+@router.get("/token_balance/{address}", tags=["web3"])
+async def get_token_balance(address: str, contract: str) -> Dict[str, Any]:
+    """
+    获取指定地址的ERC-20代币余额
+    
+    Args:
+        address: 以太坊地址
+        contract: ERC-20代币合约地址
+        
+    Returns:
+        包含代币余额信息的字典
+    """
+    result = web3_service.get_token_balance(address, contract)
+    
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    
+    return result
