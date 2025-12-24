@@ -372,32 +372,114 @@ function displayError(error, responseTime, endpoint) {
 }
 
 /**
- * 测试余额查询功能
+ * 测试余额查询端点
  */
 async function testBalance() {
-    console.log('测试余额查询');
+    console.log('开始测试余额查询...');
     
     const addressInput = document.getElementById('address-input');
     if (!addressInput) {
-        console.error('地址输入框未找到');
+        console.warn('地址输入框未找到');
+        showError('地址输入框未找到');
         return;
     }
     
     const address = addressInput.value.trim();
-    
-    // 验证地址格式
     if (!address) {
         showError('请输入以太坊地址');
         return;
     }
     
-    if (!address.match(/^0x[a-fA-F0-9]{40}$/)) {
-        showError('请输入有效的以太坊地址格式');
+    try {
+        const startTime = performance.now();
+        const response = await fetch(`${API_BASE}/balance/${address}`);
+        const endTime = performance.now();
+        
+        const responseTime = Math.round(endTime - startTime);
+        document.getElementById('balance-response-time').textContent = `${responseTime}ms`;
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            console.log('余额查询成功:', data);
+            showResponse(data);
+            showSuccess(`余额查询成功，响应时间: ${responseTime}ms`);
+        } else {
+            console.error('余额查询失败:', data);
+            showError(data.error || `请求失败: ${response.status}`);
+        }
+    } catch (error) {
+        console.error('余额查询错误:', error);
+        showError(`请求错误: ${error.message}`);
+    }
+}
+
+/**
+ * 测试代币余额查询端点
+ */
+async function testTokenBalance() {
+    console.log('开始测试代币余额查询...');
+    
+    const addressInput = document.getElementById('token-address-input');
+    const contractInput = document.getElementById('token-contract-input');
+    
+    if (!addressInput || !contractInput) {
+        console.warn('输入框未找到');
+        showError('输入框未找到');
         return;
     }
     
-    console.log('查询地址余额:', address);
-    await testEndpoint(`balance/${address}`, 'balance-response-time');
+    const address = addressInput.value.trim();
+    const contract = contractInput.value.trim();
+    
+    if (!address) {
+        showError('请输入以太坊地址');
+        return;
+    }
+    
+    if (!contract) {
+        showError('请输入代币合约地址');
+        return;
+    }
+    
+    try {
+        const startTime = performance.now();
+        const response = await fetch(`${API_BASE}/token_balance/${address}?contract=${contract}`);
+        const endTime = performance.now();
+        
+        const responseTime = Math.round(endTime - startTime);
+        document.getElementById('token-balance-response-time').textContent = `${responseTime}ms`;
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            console.log('代币余额查询成功:', data);
+            showResponse(data);
+            showSuccess(`代币余额查询成功，响应时间: ${responseTime}ms`);
+        } else {
+            console.error('代币余额查询失败:', data);
+            showError(data.error || `请求失败: ${response.status}`);
+        }
+    } catch (error) {
+        console.error('代币余额查询错误:', error);
+        showError(`请求错误: ${error.message}`);
+    }
+}
+
+/**
+ * 刷新所有数据显示
+ */
+async function refreshAllData() {
+    console.log('开始刷新所有数据...');
+    
+    try {
+        await checkConnection();
+        await fetchBasicData();
+        showSuccess('数据刷新完成');
+    } catch (error) {
+        console.error('数据刷新失败:', error);
+        showError('数据刷新失败');
+    }
 }
 
 /**
